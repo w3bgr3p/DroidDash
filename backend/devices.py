@@ -1,12 +1,15 @@
 import subprocess
+from backend.logger import devices_logger as logger
 
 
 def adb_devices() -> list[dict]:
     try:
+        logger.debug("Running 'adb devices -l'")
         out = subprocess.run(
             ["adb", "devices", "-l"], capture_output=True, text=True
         ).stdout
     except FileNotFoundError as e:
+        logger.error(f"adb не найден в PATH: {e}")
         raise RuntimeError(f"adb не найден в PATH: {e}")
     devices = []
     for line in out.strip().splitlines()[1:]:
@@ -25,8 +28,10 @@ def adb_devices() -> list[dict]:
             "product": attrs.get("product", ""),
         }
         if status == "device":
+            logger.debug(f"Fetching info for device {serial}")
             device.update(_device_info(serial))
         devices.append(device)
+    logger.info(f"Found {len(devices)} ADB devices ({sum(1 for d in devices if d['status'] == 'device')} online)")
     return devices
 
 

@@ -291,6 +291,49 @@ function statusLabel(s) {
 /* ============================================================
    VIEW: JOBS (launcher + live streams)
    ============================================================ */
+async function syncJobsFromServer() {
+  try {
+    const serverJobs = await apiJson('/jobs');
+    const serverJobIds = new Set(serverJobs.map(j => j.job_id));
+
+    // Remove jobs that no longer exist on server (old jobs from localStorage)
+    state.jobs = state.jobs.filter(j => {
+      // Keep jobs that exist on server OR are still running locally
+      return serverJobIds.has(j.job_id) || j.status === 'running';
+    });
+
+    // Merge server jobs with local jobs
+    serverJobs.forEach(sj => {
+      const existingJob = state.jobs.find(j => j.job_id === sj.job_id);
+      if (!existingJob) {
+        // New job from server (e.g., created by scheduler)
+        const job = {
+          job_id: sj.job_id,
+          script: sj.script,
+          devices: sj.devices,
+          created: Date.now(), // We don't know exact time, use now
+          status: sj.status === 'running' ? 'running' : 'exited',
+          exitCode: sj.exit_code
+        };
+        state.jobs.unshift(job);
+        // Auto-open stream for running jobs
+        if (job.status === 'running') {
+          openStream(job.job_id);
+        }
+      } else {
+        // Update status if changed
+        if (sj.status === 'exited' && existingJob.status === 'running') {
+          existingJob.status = 'exited';
+          existingJob.exitCode = sj.exit_code;
+        }
+      }
+    });
+    saveJobs();
+  } catch (e) {
+    console.warn('[gdash] Failed to sync jobs from server:', e);
+  }
+}
+
 function renderJobs() {
   const root = $('#view-jobs');
   root.innerHTML = `
@@ -307,7 +350,8 @@ function renderJobs() {
   `;
   $('#job-clear-done').onclick = clearFinishedJobs;
   paintLauncher();
-  paintJobs();
+  // Sync jobs from server first, then paint
+  syncJobsFromServer().then(() => paintJobs());
   // make sure devices are available for the launcher chips
   if (state.devices === null) loadDevices().then(() => { if (state.route==='jobs') paintLauncher(); });
 }
@@ -439,11 +483,19 @@ function removeJob(jobId) {
   paintJobs();
 }
 
-function clearFinishedJobs() {
+async function clearFinishedJobs() {
+  // Clear on server first
+  try {
+    await api('/jobs/completed', { method: 'DELETE' });
+  } catch (e) {
+    console.warn('[gdash] Failed to clear jobs on server:', e);
+  }
+  // Clear locally
   state.jobs.filter(j => j.status !== 'running').forEach(j => { closeStream(j.job_id); delete jobLogs[j.job_id]; });
   state.jobs = state.jobs.filter(j => j.status === 'running');
   saveJobs();
   paintJobs();
+  toast('Завершённые задачи удалены', 'ok');
 }
 
 /* ---- SSE stream management ---- */
@@ -739,6 +791,13 @@ function init() {
   // restore running job streams (server replays buffer from the start)
   state.jobs.filter(j => j.status === 'running').forEach(j => openStream(j.job_id));
   updateNavCounts();
+
+  // Auto-sync jobs every 5 seconds when on jobs page
+  setInterval(() => {
+    if (state.route === 'jobs' && state.conn === 'ok') {
+      syncJobsFromServer().then(() => paintJobs());
+    }
+  }, 5000);
 
   // initial route
   const start = (location.hash || '').replace('#','');

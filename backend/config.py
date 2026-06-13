@@ -12,6 +12,16 @@ SCRIPTS = {
     if key.startswith("SCRIPT_")
 }
 
+# Log loaded scripts at import time
+if SCRIPTS:
+    import logging
+    logger = logging.getLogger("Config")
+    logger.info(f"Loaded {len(SCRIPTS)} scripts from .env: {list(SCRIPTS.keys())}")
+else:
+    import logging
+    logger = logging.getLogger("Config")
+    logger.warning("No scripts found in .env (expected SCRIPT_* variables)")
+
 SCHEDULES_FILE = Path("schedules.json")
 
 

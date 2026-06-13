@@ -1,0 +1,8 @@
+2026-06-12 19:40:16 | INFO     | DroidDash            | ============================================================
+2026-06-12 19:40:16 | INFO     | DroidDash            | DroidDash starting...
+2026-06-12 19:40:16 | INFO     | DroidDash            | Loaded scripts: ['T', '2FA', 'TEST', 'STREAM_TEST', 'DEVICE_INFO']
+2026-06-12 19:40:16 | INFO     | DroidDash            | Schedules file: W:\code_hard\android\DroidDash\schedules.json
+2026-06-12 19:40:16 | INFO     | apscheduler.scheduler | Scheduler started
+2026-06-12 19:40:16 | INFO     | Scheduler            | Loading 0 saved schedules
+2026-06-12 19:40:16 | INFO     | DroidDash            | Scheduler started
+2026-06-12 19:40:16 | INFO     | DroidDash            | ============================================================

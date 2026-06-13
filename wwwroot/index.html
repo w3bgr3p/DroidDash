@@ -105,7 +105,7 @@
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
   /* ---- Main ---- */
-  .main { display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
   .topbar {
     height: 50px; flex-shrink: 0; display: flex; align-items: center;
     padding: 0 20px; border-bottom: 1px solid var(--border); gap: 14px;
@@ -149,13 +149,13 @@
   .btn .ic { width: 14px; height: 14px; }
 
   /* ---- Page / scroll ---- */
-  .scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+  .scroll { flex: 1; overflow-y: auto; overflow-x: hidden; min-height: 0; height: 0; }
   .scroll::-webkit-scrollbar { width: 10px; }
   .scroll::-webkit-scrollbar-track { background: var(--bg); }
   .scroll::-webkit-scrollbar-thumb { background: var(--bg2); border-radius: 99px; border: 2px solid var(--bg); }
   .scroll::-webkit-scrollbar-thumb:hover { background: var(--bg3); }
-  .page { padding: 22px 24px 80px; max-width: 1180px; margin: 0 auto; }
-  .view { display: none; }
+  .page { padding: 22px 24px 22px; max-width: 1180px; margin: 0 auto; }
+  .view { display: none; padding-bottom: 80px; }
   .view.active { display: block; }
 
   .page-head { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 20px; }

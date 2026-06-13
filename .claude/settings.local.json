@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(mv:*)",
+      "Bash(mv GDash.html wwwroot/index.html)",
+      "Bash(mv gdash.js colors_and_type.css wwwroot/)",
+      "Bash(mv fonts/* wwwroot/fonts/)",
+      "Bash(sed -i 's/^from logger import/from backend.logger import/g' devices.py jobs.py scheduler.py)",
+      "Bash(sed -i 's/^from config import/from backend.config import/g' scheduler.py jobs.py)",
+      "Bash(sed -i 's/^from devices import/from backend.devices import/g' scheduler.py)",
+      "Bash(sed -i 's/^from jobs import/from backend.jobs import/g' scheduler.py)",
+      "Bash(python -c \"from backend.config import SCRIPTS; print\\('Import OK'\\)\")"
+    ]
+  }
+}
