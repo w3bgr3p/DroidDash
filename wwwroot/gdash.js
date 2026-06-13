@@ -30,6 +30,7 @@ const state = {
   selected:  new Set(),     // serials selected in devices view
   jobs:      loadJobs(),    // array of job meta (persisted)
   conn:      'idle',        // idle | wait | ok | err
+  autoRefresh: localStorage.getItem('gdash.autoRefresh') !== 'false', // auto-refresh jobs page
 };
 
 const streams = {};         // job_id -> EventSource
@@ -342,6 +343,13 @@ function renderJobs() {
         <h1>Задачи <span class="ct" id="job-ct"></span></h1>
         <div class="page-sub">Запуск скрипта как процесса на устройствах. Логи стримятся в реальном времени (SSE). id задач хранятся локально в браузере.</div>
       </div>
+      <div class="head-spacer"></div>
+      <div class="head-actions">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none">
+          <input type="checkbox" id="job-auto-refresh" ${state.autoRefresh ? 'checked' : ''}>
+          <span>Автообновление</span>
+        </label>
+      </div>
     </div>
     <div class="section-head">запустить</div>
     <div class="panel"><div class="launcher" id="job-launcher"></div></div>
@@ -349,6 +357,11 @@ function renderJobs() {
     <div class="jobs" id="job-list"></div>
   `;
   $('#job-clear-done').onclick = clearFinishedJobs;
+  $('#job-auto-refresh').onchange = (e) => {
+    state.autoRefresh = e.target.checked;
+    localStorage.setItem('gdash.autoRefresh', state.autoRefresh);
+    toast(state.autoRefresh ? 'Автообновление включено' : 'Автообновление выключено', 'ok');
+  };
   paintLauncher();
   // Sync jobs from server first, then paint
   syncJobsFromServer().then(() => paintJobs());
@@ -387,16 +400,34 @@ function paintLauncher() {
 async function launchJob(script, devices) {
   if (!state.scripts || !state.scripts.length) { toast('Сначала подключитесь к API (нет списка скриптов)', 'err'); return; }
   if (!script) { toast('Выберите скрипт', 'err'); return; }
+  if (!devices || !devices.length) { toast('Выберите устройства', 'err'); return; }
+
   try {
-    const { job_id } = await apiJson('/jobs', jsonPost({ script, devices }));
-    const job = { job_id, script, devices, created: Date.now(), status: 'running', exitCode: null };
-    state.jobs.unshift(job);
-    jobLogs[job_id] = [];
+    // Create separate job for each device (parallel execution)
+    const promises = devices.map(device =>
+      apiJson('/jobs', jsonPost({ script, devices: [device] }))
+    );
+    const results = await Promise.all(promises);
+
+    // Add all jobs to state
+    results.forEach((result, idx) => {
+      const job = {
+        job_id: result.job_id,
+        script,
+        devices: [devices[idx]],
+        created: Date.now(),
+        status: 'running',
+        exitCode: null
+      };
+      state.jobs.unshift(job);
+      jobLogs[job.job_id] = [];
+      openStream(job.job_id);
+    });
+
     saveJobs();
-    toast(`Задача запущена · ${script} → ${devices.length || 'без'} устройств`, 'ok');
+    toast(`Запущено ${devices.length} задач${plural(devices.length)} · ${script}`, 'ok');
     state.selected.clear();
     go('jobs');
-    openStream(job_id);
   } catch (e) {
     toast(`Не запустилось: ${e.detail || e.message}`, 'err');
   }
@@ -428,15 +459,18 @@ function jobCardHtml(j) {
   return `
     <div class="job ${live ? 'live' : ''}" data-job="${esc(j.job_id)}">
       <div class="job-head">
-        <span class="jscript">${esc(j.script)}</span>
-        ${badge}
-        <span class="jdev" title="${esc(dev)}">▸ ${esc(dev.length > 60 ? dev.slice(0,60)+'…' : dev)}</span>
-        <span class="spacer"></span>
-        <span class="jid">${esc(j.job_id)}</span>
-        ${live
-          ? `<button class="btn btn-danger btn-sm" data-act="kill"><svg class="ic"><use href="#i-stop"/></svg> Стоп</button>`
-          : `<button class="btn btn-sm" data-act="reconnect"><svg class="ic"><use href="#i-link"/></svg> Подключить</button>
-             <button class="btn btn-sm" data-act="remove"><svg class="ic"><use href="#i-x"/></svg></button>`}
+        <div class="job-head-row">
+          <span class="jscript">${esc(j.script)}</span>
+          ${badge}
+        </div>
+        <div class="jdev" title="${esc(dev)}">${esc(dev)}</div>
+        <div class="jid">${esc(j.job_id)}</div>
+        <div class="job-head-actions">
+          ${live
+            ? `<button class="btn btn-danger btn-sm" data-act="kill" style="width:100%"><svg class="ic"><use href="#i-stop"/></svg> Стоп</button>`
+            : `<button class="btn btn-sm" data-act="reconnect" style="flex:1"><svg class="ic"><use href="#i-link"/></svg> Подключить</button>
+               <button class="btn btn-sm" data-act="remove"><svg class="ic"><use href="#i-x"/></svg></button>`}
+        </div>
       </div>
       <div class="job-log" data-log="${esc(j.job_id)}">${logHtml}</div>
     </div>`;
@@ -477,10 +511,24 @@ async function killJob(jobId, btn) {
 
 function removeJob(jobId) {
   closeStream(jobId);
-  state.jobs = state.jobs.filter(j => j.job_id !== jobId);
-  delete jobLogs[jobId];
-  saveJobs();
-  paintJobs();
+  // Delete from server first
+  api(`/jobs/${jobId}`, { method: 'DELETE' })
+    .then(() => {
+      // Then delete locally
+      state.jobs = state.jobs.filter(j => j.job_id !== jobId);
+      delete jobLogs[jobId];
+      saveJobs();
+      paintJobs();
+      toast('Задача удалена', 'ok');
+    })
+    .catch(e => {
+      console.warn('[gdash] Failed to delete job on server:', e);
+      // Delete locally anyway (job might not exist on server)
+      state.jobs = state.jobs.filter(j => j.job_id !== jobId);
+      delete jobLogs[jobId];
+      saveJobs();
+      paintJobs();
+    });
 }
 
 async function clearFinishedJobs() {
@@ -792,9 +840,9 @@ function init() {
   state.jobs.filter(j => j.status === 'running').forEach(j => openStream(j.job_id));
   updateNavCounts();
 
-  // Auto-sync jobs every 5 seconds when on jobs page
+  // Auto-sync jobs every 5 seconds when on jobs page (if enabled)
   setInterval(() => {
-    if (state.route === 'jobs' && state.conn === 'ok') {
+    if (state.route === 'jobs' && state.conn === 'ok' && state.autoRefresh) {
       syncJobsFromServer().then(() => paintJobs());
     }
   }, 5000);

@@ -31,10 +31,12 @@ async def _fire(schedule_id: str):
 
         if free:
             logger.info(f"Found {len(free)} free devices: {free}")
-            job = create_job(sched["script"], list(free))
-            logger.info(f"Job created successfully, starting task...")
-            asyncio.create_task(job.run())
-            logger.info(f"Task started for job {job.job_id}")
+            # Create separate job for each device (parallel execution)
+            for device_serial in free:
+                job = create_job(sched["script"], [device_serial])
+                logger.info(f"Job {job.job_id} created for device {device_serial}, starting task...")
+                asyncio.create_task(job.run())
+            logger.info(f"Started {len(free)} parallel tasks")
         else:
             logger.warning(f"No free devices available (connected: {len(connected)}, busy: {len(busy_devices())})")
     except Exception as e:

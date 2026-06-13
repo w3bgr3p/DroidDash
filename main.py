@@ -91,6 +91,17 @@ def clear_completed_jobs():
     return {"deleted": len(completed)}
 
 
+@app.delete("/jobs/{job_id}")
+def delete_job(job_id: str):
+    """Delete a specific job from memory."""
+    if job_id not in jobs:
+        logger.warning(f"DELETE /jobs/{job_id}: job not found")
+        raise HTTPException(status_code=404, detail="job not found")
+    del jobs[job_id]
+    logger.info(f"DELETE /jobs/{job_id}: job deleted")
+    return {"status": "deleted"}
+
+
 @app.get("/jobs/{job_id}/stream")
 async def stream_job(job_id: str):
     job = jobs.get(job_id)

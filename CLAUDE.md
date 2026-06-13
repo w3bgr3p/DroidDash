@@ -61,12 +61,13 @@ DroidDash/
 - Subscribers pattern: multiple clients can stream same job output
 - `busy_devices()`: tracks which devices are currently running jobs
 - Global `jobs` dict stores all job instances (running + completed)
+- **Each device gets a separate job** - parallel execution, not sequential
 
 **Scheduler (`backend/scheduler.py`)**:
 - APScheduler with AsyncIOScheduler
 - `_fire()`: executed when schedule triggers
   - Checks for free devices (connected - busy)
-  - Creates job if devices available
+  - Creates **separate job for each free device** (parallel execution)
   - Schedules next run with random delay
 - Schedules persisted to `schedules.json`
 - Restored on startup
@@ -102,10 +103,11 @@ state = {
 **Key Features**:
 
 1. **Jobs View**:
-   - Syncs with server every 5 seconds via `syncJobsFromServer()`
+   - Syncs with server every 5 seconds via `syncJobsFromServer()` (if auto-refresh enabled)
    - Opens EventSource streams for running jobs
    - Server-Sent Events (SSE) for real-time log streaming
    - Jobs stored in localStorage + synced with `GET /jobs`
+   - **Auto-refresh toggle** - can be disabled to read logs without interruption
 
 2. **Scheduler View**:
    - Create schedules with min/max interval (seconds)
@@ -129,11 +131,13 @@ state = {
 
 ### Jobs
 - `POST /jobs` → Create job: `{script, devices: [serial, ...]}`
+  - **Frontend creates separate job for each device** (parallel execution)
 - `GET /jobs` → List all jobs (running + completed)
 - `GET /jobs/{job_id}/stream` → SSE stream of job output
   - Events: `data: <line>`, `event: exit\ndata: <code>`
 - `POST /jobs/{job_id}/kill` → Terminate job
-- `DELETE /jobs/completed` → Clear completed jobs from memory
+- `DELETE /jobs/{job_id}` → Delete specific job from memory
+- `DELETE /jobs/completed` → Clear all completed jobs from memory
 
 ### Schedules
 - `GET /schedules` → List all schedules
@@ -239,6 +243,14 @@ python script.py serial1 serial2 ...
 ### Issue: "Очистить завершённые" doesn't persist
 - **Cause**: Old implementation only cleared localStorage
 - **Fix**: Now calls `DELETE /jobs/completed` to clear server memory
+
+### Issue: Deleted jobs reappear after page refresh
+- **Cause**: Jobs deleted only from localStorage, not from server
+- **Fix**: Delete button now calls `DELETE /jobs/{job_id}` endpoint
+
+### Issue: Multiple devices run sequentially in one job
+- **Cause**: Old implementation created one job for all devices
+- **Fix**: Now creates separate job for each device (parallel execution)
 
 ---
 
