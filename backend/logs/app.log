@@ -931,3 +931,54 @@
 2026-06-12 21:36:36 | INFO     | DroidDash            | GET /jobs: returning 1 jobs
 2026-06-12 21:36:41 | INFO     | DroidDash            | GET /jobs: returning 1 jobs
 2026-06-12 21:36:43 | INFO     | DroidDash            | DroidDash shutting down...
+2026-06-12 21:36:46 | INFO     | DroidDash            | ============================================================
+2026-06-12 21:36:46 | INFO     | DroidDash            | DroidDash starting...
+2026-06-12 21:36:46 | INFO     | DroidDash            | Loaded scripts: ['DEVICE_INFO', 'T', '2FA']
+2026-06-12 21:36:46 | INFO     | DroidDash            | Schedules file: W:\code_hard\android\DroidDash\schedules.json
+2026-06-12 21:36:46 | INFO     | apscheduler.scheduler | Scheduler started
+2026-06-12 21:36:46 | INFO     | Scheduler            | Loading 0 saved schedules
+2026-06-12 21:36:46 | INFO     | DroidDash            | Scheduler started
+2026-06-12 21:36:46 | INFO     | DroidDash            | ============================================================
+2026-06-12 21:36:46 | INFO     | DroidDash            | GET /jobs: returning 0 jobs
+2026-06-12 21:36:48 | INFO     | Devices              | Found 2 ADB devices (2 online)
+2026-06-12 21:36:48 | INFO     | DroidDash            | GET /devices: found 2 devices
+2026-06-12 21:36:48 | INFO     | Devices              | Found 2 ADB devices (2 online)
+2026-06-12 21:36:48 | INFO     | DroidDash            | GET /devices: found 2 devices
+2026-06-12 21:36:57 | INFO     | Jobs                 | Created job c2aed990-f593-45f8-8616-abfa4894adb4 for script 'DEVICE_INFO' on 1 device(s)
+2026-06-12 21:36:57 | INFO     | DroidDash            | POST /jobs: created job c2aed990-f593-45f8-8616-abfa4894adb4 for script 'DEVICE_INFO' on devices ['002143564000042']
+2026-06-12 21:36:57 | INFO     | Jobs                 | Job c2aed990-f593-45f8-8616-abfa4894adb4: starting script 'DEVICE_INFO' on devices ['002143564000042']
+2026-06-12 21:36:57 | INFO     | Jobs                 | Created job 7e748096-c419-4e82-9c65-33aa5288e809 for script 'DEVICE_INFO' on 1 device(s)
+2026-06-12 21:36:57 | INFO     | DroidDash            | POST /jobs: created job 7e748096-c419-4e82-9c65-33aa5288e809 for script 'DEVICE_INFO' on devices ['681eb5dadec4']
+2026-06-12 21:36:57 | INFO     | Jobs                 | Job 7e748096-c419-4e82-9c65-33aa5288e809: starting script 'DEVICE_INFO' on devices ['681eb5dadec4']
+2026-06-12 21:36:57 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:36:59 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:36:59 | INFO     | Jobs                 | Job c2aed990-f593-45f8-8616-abfa4894adb4: finished with exit code 0 (114 lines)
+2026-06-12 21:37:01 | INFO     | Jobs                 | Job 7e748096-c419-4e82-9c65-33aa5288e809: finished with exit code 0 (139 lines)
+2026-06-12 21:37:02 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:37:07 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:37:12 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:37:17 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:37:59 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:38:59 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:39:59 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:40:59 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:41:59 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:42:59 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:43:53 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:43:54 | INFO     | Devices              | Found 2 ADB devices (2 online)
+2026-06-12 21:43:54 | INFO     | DroidDash            | GET /devices: found 2 devices
+2026-06-12 21:43:59 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:44:00 | INFO     | Jobs                 | Created job 5ca08323-7a3f-4d68-b2cc-658e682d1007 for script 'DEVICE_INFO' on 1 device(s)
+2026-06-12 21:44:00 | INFO     | DroidDash            | POST /jobs: created job 5ca08323-7a3f-4d68-b2cc-658e682d1007 for script 'DEVICE_INFO' on devices ['002143564000042']
+2026-06-12 21:44:00 | INFO     | Jobs                 | Job 5ca08323-7a3f-4d68-b2cc-658e682d1007: starting script 'DEVICE_INFO' on devices ['002143564000042']
+2026-06-12 21:44:00 | INFO     | Jobs                 | Created job 82724913-9fe0-48c4-9c2c-1a88398f28f5 for script 'DEVICE_INFO' on 1 device(s)
+2026-06-12 21:44:00 | INFO     | DroidDash            | POST /jobs: created job 82724913-9fe0-48c4-9c2c-1a88398f28f5 for script 'DEVICE_INFO' on devices ['681eb5dadec4']
+2026-06-12 21:44:00 | INFO     | Jobs                 | Job 82724913-9fe0-48c4-9c2c-1a88398f28f5: starting script 'DEVICE_INFO' on devices ['681eb5dadec4']
+2026-06-12 21:44:00 | INFO     | DroidDash            | GET /jobs: returning 4 jobs
+2026-06-12 21:44:02 | INFO     | Jobs                 | Job 5ca08323-7a3f-4d68-b2cc-658e682d1007: finished with exit code 0 (114 lines)
+2026-06-12 21:44:04 | INFO     | Jobs                 | Job 82724913-9fe0-48c4-9c2c-1a88398f28f5: finished with exit code 0 (139 lines)
+2026-06-12 21:44:10 | INFO     | DroidDash            | DELETE /jobs/7e748096-c419-4e82-9c65-33aa5288e809: job deleted
+2026-06-12 21:44:11 | INFO     | DroidDash            | DELETE /jobs/c2aed990-f593-45f8-8616-abfa4894adb4: job deleted
+2026-06-12 21:44:46 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:44:56 | INFO     | DroidDash            | GET /jobs: returning 2 jobs
+2026-06-12 21:44:59 | INFO     | DroidDash            | GET /jobs: returning 2 jobs

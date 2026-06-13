@@ -462,15 +462,14 @@ function jobCardHtml(j) {
         <div class="job-head-row">
           <span class="jscript">${esc(j.script)}</span>
           ${badge}
+          <span style="flex:1"></span>
+          ${live
+            ? `<button class="btn btn-danger btn-sm" data-act="kill"><svg class="ic"><use href="#i-stop"/></svg> Стоп</button>`
+            : `<button class="btn btn-sm" data-act="reconnect"><svg class="ic"><use href="#i-link"/></svg></button>
+               <button class="btn btn-sm" data-act="remove"><svg class="ic"><use href="#i-x"/></svg></button>`}
         </div>
         <div class="jdev" title="${esc(dev)}">${esc(dev)}</div>
         <div class="jid">${esc(j.job_id)}</div>
-        <div class="job-head-actions">
-          ${live
-            ? `<button class="btn btn-danger btn-sm" data-act="kill" style="width:100%"><svg class="ic"><use href="#i-stop"/></svg> Стоп</button>`
-            : `<button class="btn btn-sm" data-act="reconnect" style="flex:1"><svg class="ic"><use href="#i-link"/></svg> Подключить</button>
-               <button class="btn btn-sm" data-act="remove"><svg class="ic"><use href="#i-x"/></svg></button>`}
-        </div>
       </div>
       <div class="job-log" data-log="${esc(j.job_id)}">${logHtml}</div>
     </div>`;
